@@ -36,15 +36,16 @@ power and volume buttons that work like a phone's.
 
 Quietpage is written for Arch Linux and distributions based on it. It needs Qt 6.8 or newer and a Wayland session.
 
-### From the AUR
-
-*Coming soon: the package isn't there yet. Until then, install from source.*
+### On Arch, as a package
 
 ```bash
-paru -S quietpage
+mkdir -p quietpage && cd quietpage && curl -LO https://raw.githubusercontent.com/suds-mcduff/quietpage/main/packaging/PKGBUILD && makepkg -si
 ```
 
-Any other AUR helper works too. The package lists optional extras for network shares, drawings, the terminal, Wi-Fi, Bluetooth and rotation.
+This needs `base-devel`. It builds Quietpage and installs it with pacman, so `sudo pacman -R quietpage` removes it again. For a new
+version, run it again. The package lists optional extras for network shares, drawings, the terminal, Wi-Fi, Bluetooth and rotation.
+
+An AUR package will follow once the AUR opens for new accounts again.
 
 ### From source
 
