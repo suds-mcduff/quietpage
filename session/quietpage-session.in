@@ -1,0 +1,27 @@
+#!/bin/sh
+# Starts Quietpage as a login session of its own, inside labwc. The login screen runs this; so can greetd, or a console login.
+# Settings: ~/.config/quietpage/session.conf. For your own labwc rules, copy rc.xml there and change it.
+share=@SHARE@/session
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/quietpage
+log=${XDG_CACHE_HOME:-$HOME/.cache}/quietpage; mkdir -p "$log"
+OUTPUT='' SCALE='' ROTATION=0 TRANSFORM=''
+[ -r "$conf/session.conf" ] && . "$conf/session.conf"
+
+# The screen: a built-in one if there is any, else the first one connected. Touch follows it when it turns.
+for d in /sys/class/drm/card*-*; do
+  [ -n "$OUTPUT" ] && break
+  [ "$(cat "$d/status" 2>/dev/null)" = connected ] || continue
+  n=${d##*/card*[0-9]-}; case $n in eDP*|DSI*|LVDS*|DPI*) OUTPUT=$n ;; *) other=${other:-$n} ;; esac
+done
+export OUTPUT="${OUTPUT:-$other}" SCALE ROTATION TRANSFORM
+
+run=${XDG_RUNTIME_DIR:-/tmp}/quietpage-session; mkdir -p -m 700 "$run"
+rc=$share/rc.xml; [ -r "$conf/rc.xml" ] && rc=$conf/rc.xml
+sed "s|%OUTPUT%|$OUTPUT|" "$rc" > "$run/rc.xml" || exit 1
+[ -r "$conf/environment" ] && cp "$conf/environment" "$run/"
+
+# The power button is Quietpage's: without this the system would shut down on a press.
+set -- labwc -C "$run" -S "$share/app.sh"
+hold="systemd-inhibit --what=handle-power-key --mode=block --who=Quietpage"
+if $hold --why=test true 2>/dev/null; then set -- $hold "--why=The power button locks Quietpage" "$@"; fi
+exec "$@" > "$log/session.log" 2>&1

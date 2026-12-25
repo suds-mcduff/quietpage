@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Quietpage
+Comment=Read, listen and take notes, and nothing else
+Exec=@BIN@/quietpage-session
+TryExec=@BIN@/quietpage-session
+Type=Application
+DesktopNames=Quietpage

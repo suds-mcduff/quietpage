@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Quietpage
+GenericName=Reader
+Comment=Read e-books, listen to audiobooks and take notes
+Exec=@BIN@/quietpage
+Icon=quietpage
+Type=Application
+Categories=Office;Viewer;
+StartupWMClass=quietpage

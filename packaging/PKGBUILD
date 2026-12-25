@@ -1,0 +1,59 @@
+# Maintainer: suds-mcduff
+pkgname=quietpage
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A quiet e-book and audiobook reader for touch screens, as a login session or an app'
+arch=('x86_64')
+url='https://github.com/suds-mcduff/quietpage'
+license=('AGPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'hicolor-icon-theme' 'ffmpeg' 'labwc' 'layer-shell-qt' 'libmupdf' 'libpulse' 'mpv' 'pam' 'polkit-qt6' 'procps-ng'
+         'qt6-base' 'qt6-declarative' 'qt6-wayland' 'wlr-randr' 'zlib')
+makedepends=('cmake' 'python-fonttools')
+optdepends=('bluez: Bluetooth menu'
+            'iio-sensor-proxy: turn the screen with the tablet'
+            'libnfs: NFS shares'
+            'networkmanager: Wi-Fi menu'
+            'openssh: SFTP shares'
+            'qmltermwidget: terminal'
+            'rclone: SMB, SFTP and WebDAV shares'
+            'xournalpp: drawings')
+_fonts=https://raw.githubusercontent.com/google/fonts/3a82a6c599053207d17ea087d97325dede9e62ee/ofl
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        "AtkinsonHyperlegible-Bold.ttf::$_fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf"
+        "AtkinsonHyperlegible-BoldItalic.ttf::$_fonts/atkinsonhyperlegible/AtkinsonHyperlegible-BoldItalic.ttf"
+        "AtkinsonHyperlegible-Italic.ttf::$_fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Italic.ttf"
+        "AtkinsonHyperlegible-Regular.ttf::$_fonts/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf"
+        "Bitter-Italic.ttf::$_fonts/bitter/Bitter-Italic%5Bwght%5D.ttf"
+        "Bitter.ttf::$_fonts/bitter/Bitter%5Bwght%5D.ttf"
+        "EBGaramond-Italic.ttf::$_fonts/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf"
+        "EBGaramond.ttf::$_fonts/ebgaramond/EBGaramond%5Bwght%5D.ttf"
+        "Literata-Italic.ttf::$_fonts/literata/Literata-Italic%5Bopsz,wght%5D.ttf"
+        "Literata.ttf::$_fonts/literata/Literata%5Bopsz,wght%5D.ttf"
+        "Merriweather-Italic.ttf::$_fonts/merriweather/Merriweather-Italic%5Bopsz,wdth,wght%5D.ttf"
+        "Merriweather.ttf::$_fonts/merriweather/Merriweather%5Bopsz,wdth,wght%5D.ttf"
+        "SourceSerif4-Italic.ttf::$_fonts/sourceserif4/SourceSerif4-Italic%5Bopsz,wght%5D.ttf"
+        "SourceSerif4.ttf::$_fonts/sourceserif4/SourceSerif4%5Bopsz,wght%5D.ttf")
+sha256sums=('SKIP' # set by updpkgsums once the release exists
+            '5a3b0c8cc8ca545155150b4512a1fa248298df121c50d6557e651e61fbdab92f'
+            '7a46f1b0ef2f64b61065c1a6b5a11fcb9b019b44062d88ba121a083cc39e86bf'
+            '021beda4d3c6edfc78872e436d74009f9a1bcb294331908fe5747c61d3dcc514'
+            '7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669'
+            '5e6e0af503171c9d7b4be7a22c16f474d7a638cf83a80051d825bcc58d664bc3'
+            'ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7'
+            'bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e'
+            'ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027'
+            'd483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465'
+            'b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440'
+            'f68a8f4989258679e4fbaf50aa42400132b5373c2d9d2514ba82ef6e85947a0b'
+            'd0ed0e359e396af7ad05e73dffd11a3a4c326ea0d0283c56bd9361cb2cc86a96'
+            '15fbc7e4679489a501998c3669272637a6646388ef7e4bd77eebb5bf967a1f42'
+            '97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b')
+
+build() {
+  cmake -S $pkgname-$pkgver -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF -DFONT_DOWNLOADS="$srcdir"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

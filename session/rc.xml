@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <!-- %OUTPUT% becomes the name of the screen when the session starts. -->
+  <touch mapToOutput="%OUTPUT%" mouseEmulation="no"/>
+  <!-- The power button locks and wakes, and the volume buttons work, also while Xournal++ has the keyboard.
+       With no binding at all, labwc would load its defaults, such as Alt+Tab and Alt+F4. -->
+  <keyboard>
+    <keybind key="XF86PowerOff"><action name="Execute" command="pkill -USR1 -x quietpage"/></keybind>
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="pkill -RTMIN+1 -x quietpage"/></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="pkill -RTMIN+2 -x quietpage"/></keybind>
+  </keyboard>
+  <windowRules>
+    <windowRule identifier="quietpage" serverDecoration="no"/>
+    <windowRule identifier="*xournalpp*" type="normal" serverDecoration="no"><action name="Maximize"/></windowRule>
+  </windowRules>
+</labwc_config>

@@ -1,0 +1,3 @@
+FROM docker.io/library/archlinux:base-devel
+RUN pacman -Syu --noconfirm --needed cmake qt6-declarative qt6-wayland libmupdf python-fonttools mpv ffmpeg \
+    qmltermwidget rclone libnfs layer-shell-qt xournalpp adobe-source-serif-fonts samba openssh polkit-qt6 networkmanager

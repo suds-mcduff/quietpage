@@ -1,0 +1,10 @@
+#!/bin/sh
+# Inside labwc: sets the screen up, then becomes Quietpage. The session ends when it does.
+screens=$(wlr-randr | awk '/^[^ ]/{print $1}')
+echo "$screens" | grep -qxF "$OUTPUT" || OUTPUT=$(echo "$screens" | head -1)
+if [ -z "$SCALE" ]; then # as large as leaves 600 units across the short side, in quarter steps
+  SCALE=$(wlr-randr | awk -v o="$OUTPUT" '/^[^ ]/{on=$1==o} on&&/current/{split($1,m,"x"); s=int((m[1]<m[2]?m[1]:m[2])/150)/4; print s<1?1:s; exit}')
+fi
+wlr-randr --output "$OUTPUT" --scale "${SCALE:-1}" ${TRANSFORM:+--transform "$TRANSFORM"}
+export QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
+exec @BIN@/quietpage --login-session --rotation "${ROTATION:-0}"
