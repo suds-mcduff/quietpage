@@ -33,7 +33,7 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
         "Merriweather.ttf::$_fonts/merriweather/Merriweather%5Bopsz,wdth,wght%5D.ttf"
         "SourceSerif4-Italic.ttf::$_fonts/sourceserif4/SourceSerif4-Italic%5Bopsz,wght%5D.ttf"
         "SourceSerif4.ttf::$_fonts/sourceserif4/SourceSerif4%5Bopsz,wght%5D.ttf")
-sha256sums=('SKIP' # set by updpkgsums once the release exists
+sha256sums=('5fed64d01bbadbaa269d327c44027ebc405dc1a2e5a4431694ca8f595c24bd17'
             '5a3b0c8cc8ca545155150b4512a1fa248298df121c50d6557e651e61fbdab92f'
             '7a46f1b0ef2f64b61065c1a6b5a11fcb9b019b44062d88ba121a083cc39e86bf'
             '021beda4d3c6edfc78872e436d74009f9a1bcb294331908fe5747c61d3dcc514'
