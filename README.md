@@ -34,7 +34,7 @@ power and volume buttons that work like a phone's.
 
 ## Install
 
-Quietpage is written for Arch Linux and distributions based on it. It needs Qt 6.8 or newer and a Wayland session.
+Quietpage is written for Arch Linux and distributions based on it, and also runs on NixOS. It needs Qt 6.8 or newer and a Wayland session.
 
 ### On Arch, as a package
 
@@ -46,6 +46,36 @@ This needs `base-devel`. It builds Quietpage and installs it with pacman, so `su
 version, run it again. The package lists optional extras for network shares, drawings, the terminal, Wi-Fi, Bluetooth and rotation.
 
 An AUR package will follow once the AUR opens for new accounts again.
+
+### On NixOS, or with Nix
+
+To try it as an app, without installing anything:
+
+```bash
+nix run github:suds-mcduff/quietpage
+```
+
+To install it, with its login session and lock screen, add the flake to your system's:
+
+```nix
+{
+  inputs.quietpage.url = "github:suds-mcduff/quietpage";
+
+  outputs = { nixpkgs, quietpage, ... }: {
+    nixosConfigurations.tablet = nixpkgs.lib.nixosSystem {
+      modules = [
+        ./configuration.nix
+        quietpage.nixosModules.default
+        { programs.quietpage.enable = true; }
+      ];
+    };
+  };
+}
+```
+
+The programs for network shares, drawings, the terminal and Wi-Fi come with it. The Wi-Fi, Bluetooth and rotation menus also need
+`networking.networkmanager.enable`, `hardware.bluetooth.enable` and `hardware.sensor.iio.enable`. It is tested on x86_64 with NixOS 26.11;
+aarch64 is offered but untested. On other distributions, a Nix build may not find your graphics driver.
 
 ### From source
 
@@ -89,6 +119,8 @@ The session finds the screen and a fitting size by itself. To change that, copy 
 ```bash
 mkdir -p ~/.config/quietpage && cp /usr/share/quietpage/session/session.conf ~/.config/quietpage/
 ```
+
+On NixOS the file is in `/run/current-system/sw/share/quietpage/session/`, and the copy needs `chmod u+w`.
 
 | Setting | For |
 |---|---|
