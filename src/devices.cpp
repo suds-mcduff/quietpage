@@ -164,15 +164,20 @@ void Devices::join(const QString &ssid, const QString &password, const QString &
     run("nmcli", {"-t", "-f", "DBUS-PATH,TYPE", "device"}, [=, this](bool, const QByteArray &d) {
         QString device; for (const QString &l : QString::fromUtf8(d).split('\n')) if (l.endsWith(":wifi")) device = l.section(':', 0, 0);
         if (device.isEmpty()) { endJoin(); emit failed(tr("This device's Wi-Fi isn't available")); return; }
-        auto m = QDBusMessage::createMethodCall("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager", "AddAndActivateConnection");
-        m << QVariant::fromValue(profile(ssid, password, kind == "open" ? QString("none") : kind, qEnvironmentVariable("USER"))) << QVariant::fromValue(QDBusObjectPath(device)) << QVariant::fromValue(QDBusObjectPath("/"));
-        auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 60000), this);
-        connect(w, &QDBusPendingCallWatcher::finished, this, [=, this] {
-            w->deleteLater();
-            const QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> r = *w;
-            if (r.isError()) { endJoin(); if (r.error().name().endsWith("InvalidProperty")) emit wrongPassword(ssid, kind); else emit failed(tr("Couldn't connect to %1").arg(ssid)); return; } // too short, for example
-            m_joinPath = r.argumentAt<0>().path(); m_active = r.argumentAt<1>().path(); m_giveUp.start();
-            QDBusConnection::systemBus().connect("org.freedesktop.NetworkManager", m_active, "org.freedesktop.NetworkManager.Connection.Active", "StateChanged", this, SLOT(joined(uint, uint)));
+        run("nmcli", {"-t", "-f", "DBUS-PATH,SIGNAL,SSID", "device", "wifi", "list", "--rescan", "no"}, [=, this](bool, const QByteArray &near) {
+            // NetworkManager reads the kind of security from the access point, but only when told which one. Not found: a hidden network
+            QString ap = "/"; int best = -1;
+            for (const QString &l : QString::fromUtf8(near).split('\n')) if (const QStringList f = fields(l); f.size() == 3 && f[2] == ssid && f[1].toInt() > best) { ap = f[0]; best = f[1].toInt(); }
+            auto m = QDBusMessage::createMethodCall("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager", "AddAndActivateConnection");
+            m << QVariant::fromValue(profile(ssid, password, kind == "open" ? QString("none") : kind, qEnvironmentVariable("USER"))) << QVariant::fromValue(QDBusObjectPath(device)) << QVariant::fromValue(QDBusObjectPath(ap));
+            auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 60000), this);
+            connect(w, &QDBusPendingCallWatcher::finished, this, [=, this] {
+                w->deleteLater();
+                const QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> r = *w;
+                if (r.isError()) { endJoin(); if (r.error().name().endsWith("InvalidProperty")) emit wrongPassword(ssid, kind); else emit failed(tr("Couldn't connect to %1").arg(ssid)); return; } // too short, for example
+                m_joinPath = r.argumentAt<0>().path(); m_active = r.argumentAt<1>().path(); m_giveUp.start();
+                QDBusConnection::systemBus().connect("org.freedesktop.NetworkManager", m_active, "org.freedesktop.NetworkManager.Connection.Active", "StateChanged", this, SLOT(joined(uint, uint)));
+            });
         });
     });
 }
